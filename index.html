@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amarlas a todas — Afaisthemen · Ares Underground</title>
+<meta name="description" content="Escuchá el álbum completo de Afaisthemen en el reproductor Ares Underground. Sin cuenta, sin instalar nada.">
+<meta property="og:type" content="music.album">
+<meta property="og:site_name" content="Ares Underground">
+<meta property="og:title" content="Amarlas a todas — Afaisthemen">
+<meta property="og:description" content="Escuchá el álbum completo en el reproductor Ares Underground. Sin cuenta, sin instalar nada.">
+<meta property="og:url" content="https://eleukauno.github.io/amarlas-a-todas/">
+<meta property="og:image" content="https://eleukauno.github.io/amarlas-a-todas/covers/amarlas-a-todas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://eleukauno.github.io/amarlas-a-todas/covers/amarlas-a-todas.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="covers/amarlas-a-todas.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<link rel="stylesheet" href="css/ares.css">
+<style>html,body{margin:0;background:#101114}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="win" id="win" data-mode="player">
+  <header class="titlebar">
+    <span class="tb-mark" aria-hidden="true"></span>
+    <h1 id="tbTitle">Ares Underground</h1>
+    <span class="tb-tag" id="tbConn" data-ok="true">CARGANDO</span>
+  </header>
+
+  <nav class="menubar" aria-label="Herramientas del reproductor">
+    <button class="btn" id="mShare" type="button">Compartir</button>
+    <span class="grp" role="group" aria-label="Estilo del visualizador">
+      <button class="btn" type="button" data-vis="bars" aria-pressed="true">Espectro</button>
+      <button class="btn" type="button" data-vis="wave" aria-pressed="false">Onda</button>
+      <button class="btn" type="button" data-vis="circle" aria-pressed="false">Circular</button>
+    </span>
+    <button class="btn" id="mFs" type="button">Pantalla completa</button>
+    <button class="btn" id="mNoise" type="button" aria-pressed="false">Interferencia</button>
+    <button class="btn" id="mMascot" type="button" aria-pressed="false">Don Bigote</button>
+    <button class="btn" id="mKeys" type="button">Atajos</button>
+    <span class="sp"></span>
+    <button class="btn" id="mEditor" type="button" hidden>Editor</button>
+  </nav>
+
+  <div id="previewBar" class="previewbar" hidden>
+    <span>VISTA PREVIA: esto todavía no está publicado. Así lo verá el público.</span>
+    <button class="btn" id="bBackEditor" type="button">Volver al editor</button>
+  </div>
+
+  <div id="stateBox" class="statebox" role="status" hidden></div>
+
+  <main class="body" id="playerView" hidden>
+    <aside class="left" aria-label="Álbum">
+      <div class="cover" id="cover">
+        <img id="coverImg" alt="Portada del álbum" hidden>
+        <div class="empty" id="coverEmpty">SIN<br>PORTADA</div>
+      </div>
+      <div class="albinfo sunk">
+        <h2 id="albTitle"></h2>
+        <p class="art" id="albArtist"></p>
+        <p class="meta" id="albYear"></p>
+        <p><span class="tag" id="albStatus"></span></p>
+        <p class="desc" id="albDesc"></p>
+      </div>
+      <button class="btn big" id="bShare" type="button">Compartir álbum</button>
+      <div class="others sunk" id="others" hidden>
+        <h3>Otros álbumes</h3>
+        <ul id="othersList"></ul>
+      </div>
+    </aside>
+
+    <section class="right" aria-label="Reproducción">
+      <div class="now">
+        <div class="now-t" id="nowTitle"></div>
+        <div class="now-a" id="nowArtist"></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="viz" aria-label="Visualizador de audio" role="img"></canvas>
+        <div class="noise" id="noiseLayer"></div>
+        <div class="stage-ov"><div class="a" id="ovArtist"></div><div class="t" id="ovTitle"></div></div>
+      </div>
+      <div class="listwrap">
+        <table class="tracks">
+          <caption class="sr" hidden>Lista de temas</caption>
+          <thead><tr><th scope="col" class="c-n">N°</th><th scope="col">Título</th><th scope="col" class="c-d">Duración</th><th scope="col" class="c-s">Estado</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="editorView" hidden></div>
+
+  <footer class="transport" id="transport" hidden>
+    <div class="btns">
+      <button class="btn tbt" id="tPrev" type="button" aria-label="Tema anterior"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="3" height="12" fill="currentColor"/><path d="M14 2L6 8l8 6z" fill="currentColor"/></svg></button>
+      <button class="btn tbt" id="tPlay" type="button" aria-label="Reproducir"></button>
+      <button class="btn tbt" id="tStop" type="button" aria-label="Detener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="currentColor"/></svg></button>
+      <button class="btn tbt" id="tNext" type="button" aria-label="Tema siguiente"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="11" y="2" width="3" height="12" fill="currentColor"/><path d="M2 2l8 6-8 6z" fill="currentColor"/></svg></button>
+      <button class="btn tbt wide" id="tShuf" type="button" aria-pressed="false" aria-label="Reproducción aleatoria">Azar</button>
+      <button class="btn tbt wide" id="tRep" type="button" aria-label="Repetición">Rep: no</button>
+    </div>
+    <div class="lcd">
+      <div class="lcd-top"><span class="nm" id="lcdName">Sin reproducir</span><span class="tm" id="lcdTime">--:-- / --:--</span></div>
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición dentro del tema" disabled>
+    </div>
+    <div class="vol">
+      <button class="btn tbt wide" id="tMute" type="button" aria-label="Silenciar" aria-pressed="false">Vol</button>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volumen">
+    </div>
+  </footer>
+
+  <div class="statusbar"><span id="status" role="status" aria-live="polite">Listo.</span><span id="stats"></span></div>
+
+  <div class="modal" id="modal" hidden></div>
+
+  <div class="warn" id="warn" hidden role="alert">
+          <div class="warn-box">
+            <div class="warn-stripe"></div>
+            <div class="warn-bar">AFAISTHEMEN.EXE — ADVERTENCIA</div>
+            <div class="warn-body">
+              <svg class="warn-ico" viewBox="0 0 64 56" aria-hidden="true"><path d="M32 3L61 53H3z" fill="#ffd400" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="29" y="20" width="6" height="19" fill="#000"/><rect x="29" y="43" width="6" height="6" fill="#000"/></svg>
+              <div class="warn-h">Advertencia</div>
+              <div class="warn-t" id="warnText"></div>
+              <div class="warn-prog"><div class="warn-fill" id="warnFill"></div></div>
+              <div class="warn-pct" id="warnPct">0%</div>
+              <div class="warn-s" id="warnSub"></div>
+            </div>
+            <div class="warn-stripe"></div>
+          </div>
+        </div>
+
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/visualizer.js"></script>
+<script src="js/mascot.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "site": {
+  "name": "Ares Underground",
+  "url": "https://eleukauno.github.io/amarlas-a-todas/"
+ },
+ "albums": [
+  {
+   "slug": "amarlas-a-todas",
+   "title": "Amarlas a todas",
+   "artist": "Afaisthemen",
+   "year": "",
+   "description": "",
+   "status": "ARCHIVO",
+   "cover": "covers/amarlas-a-todas.jpg",
+   "intro": {
+    "enabled": true,
+    "text": "Iniciando el virus del perreo"
+   },
+   "tracks": [
+    {
+     "title": "ESO SE ESCAPO",
+     "artist": "",
+     "file": "audio/01-eso-se-escapo.mp3",
+     "duration": 114.44,
+     "size": 2746676,
+     "n": 1
+    },
+    {
+     "title": "X INFELIZ",
+     "artist": "",
+     "file": "audio/02-x-infeliz.mp3",
+     "duration": 174.0,
+     "size": 4176097,
+     "n": 2
+    },
+    {
+     "title": "ME HOTEA",
+     "artist": "",
+     "file": "audio/03-me-hotea.mp3",
+     "duration": 148.09,
+     "size": 3554173,
+     "n": 3
+    },
+    {
+     "title": "PAL GHETTO",
+     "artist": "",
+     "file": "audio/04-pal-ghetto.mp3",
+     "duration": 112.72,
+     "size": 2705298,
+     "n": 4
+    },
+    {
+     "title": "CON LA HERMANA",
+     "artist": "",
+     "file": "audio/05-con-la-hermana.mp3",
+     "duration": 149.21,
+     "size": 3581132,
+     "n": 5
+    },
+    {
+     "title": "ME PUSE CABRON",
+     "artist": "",
+     "file": "audio/06-me-puse-cabron.mp3",
+     "duration": 117.97,
+     "size": 2831313,
+     "n": 6
+    },
+    {
+     "title": "ESA G4TITA",
+     "artist": "",
+     "file": "audio/07-esa-g4tita.mp3",
+     "duration": 126.43,
+     "size": 3034441,
+     "n": 7
+    },
+    {
+     "title": "SINGAMOS RICO",
+     "artist": "",
+     "file": "audio/08-singamos-rico.mp3",
+     "duration": 128.44,
+     "size": 3082716,
+     "n": 8
+    },
+    {
+     "title": "PERRA INGLES",
+     "artist": "",
+     "file": "audio/09-perra-ingles.mp3",
+     "duration": 132.81,
+     "size": 3187414,
+     "n": 9
+    },
+    {
+     "title": "SI O NO",
+     "artist": "",
+     "file": "audio/10-si-o-no.mp3",
+     "duration": 112.61,
+     "size": 2702791,
+     "n": 10
+    },
+    {
+     "title": "AMARTE EN SECRETO",
+     "artist": "",
+     "file": "audio/11-amarte-en-secreto.mp3",
+     "duration": 46.81,
+     "size": 1123532,
+     "n": 11
+    }
+   ],
+   "release": "2027-01-21"
+  }
+ ]
+}
