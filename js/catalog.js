@@ -16,7 +16,7 @@
   };
 
   Ares.normalizeCatalog = function (raw) {
-    var cat = { version: 1, site: { name: 'Ares Underground', url: '' }, albums: [] };
+    var cat = { version: 1, site: { name: 'Ares Argentino', url: '' }, albums: [] };
     if (!raw || typeof raw !== 'object') return cat;
     var s = raw.site || {};
     cat.site.name = String(s.name || cat.site.name).slice(0, 80);

@@ -103,6 +103,7 @@
     } else if (album.year) relTxt = 'Año ' + album.year;
     $('#albYear').textContent = relTxt;
     $('#albYear').hidden = !relTxt;
+    this.loadPlays();
     $('#albStatus').textContent = album.status || '';
     $('#albStatus').parentNode.hidden = !album.status;
     $('#albDesc').textContent = album.description || '';
@@ -208,6 +209,9 @@
     var on = e.playing || e.wantPlay;
     play.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
     play.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+    var pa = $('#bPlayAlbum');
+    pa.innerHTML = (on ? ICON_PAUSE : ICON_PLAY) + '<span>' + (on ? 'Pausar álbum' : 'Reproducir álbum') + '</span>';
+    pa.disabled = !has;
     ['#tPrev', '#tPlay', '#tStop', '#tNext', '#tShuf', '#tRep'].forEach(function (s) { $(s).disabled = !has; });
     $('#seek').disabled = !has || e.index < 0;
     $('#tShuf').setAttribute('aria-pressed', String(e.shuffle));
@@ -244,6 +248,7 @@
         var t = e.tracks[e.index];
         self.say('Sonando: ' + (t ? t.title : ''));
         if (self.album && !self.introShown[self.album.slug]) { self.introShown[self.album.slug] = true; self.showIntro(self.album); }
+        self.countPlay();
       } else if (e.index >= 0 && !e.loading) {
         if (!e.errors[e.index]) self.say('En pausa.');
       }
@@ -394,6 +399,36 @@
     }).then(function (ok) { enable(!!ok); }, function () { enable(false); });
   };
 
+  /* ---------- escuchas ---------- */
+  App.prototype.renderPlays = function (n) {
+    var el = $('#tbPlays');
+    if (n === null || n === undefined || !isFinite(n)) { el.hidden = true; return; }
+    el.textContent = '\u25B6 ' + n.toLocaleString('es-AR') + (n === 1 ? ' ESCUCHA' : ' ESCUCHAS');
+    el.title = 'Veces que se tocó reproducir el álbum';
+    el.hidden = false;
+  };
+  App.prototype.loadPlays = function () {
+    var self = this;
+    this.renderPlays(null);
+    if (!window.Ares.Plays || this.preview) return;
+    window.Ares.Plays.get().then(function (n) { if (!self.countedNow) self.renderPlays(n); });
+  };
+  /* Suma una escucha la primera vez que empieza a sonar el álbum en esta visita */
+  App.prototype.countPlay = function () {
+    var self = this, slug = this.album && this.album.slug;
+    if (!slug || this.preview || !window.Ares.Plays) return;
+    this.counted = this.counted || {};
+    if (this.counted[slug]) return;
+    var k = 'ares:escucha:' + slug;
+    try { if (sessionStorage.getItem(k)) { this.counted[slug] = true; return; } } catch (x) { /* nada */ }
+    this.counted[slug] = true;
+    this.countedNow = true;
+    window.Ares.Plays.hit().then(function (n) {
+      if (n !== null) { try { sessionStorage.setItem(k, '1'); } catch (x) { /* nada */ } self.renderPlays(n); }
+      else { self.counted[slug] = false; self.countedNow = false; }
+    });
+  };
+
   App.prototype.setMode = function (m) {
     this.mode = m;
     $('#win').dataset.mode = m;
@@ -460,6 +495,12 @@
 
     $('#mShare').addEventListener('click', function () { self.share(); });
     $('#bShare').addEventListener('click', function () { self.share(); });
+    $('#bPlayAlbum').addEventListener('click', function () {
+      var e = self.engine;
+      if (e.playing || e.wantPlay) e.pause();
+      else if (e.index < 0) e.select(e.order[0] || 0, { play: true });
+      else e.play();
+    });
     $('#mKeys').addEventListener('click', function () { self.keysHelp(); });
     $('#mFs').addEventListener('click', function () { self.toggleFullscreen(); });
     $('#mEditor').addEventListener('click', function () { self.openEditor(); });
@@ -480,6 +521,25 @@
     function applyNoise() { $('#stage').classList.toggle('noisy', noisy); noiseBtn.setAttribute('aria-pressed', String(noisy)); }
     applyNoise();
     noiseBtn.addEventListener('click', function () { noisy = !noisy; Ares.store.set('noise', noisy); applyNoise(); });
+
+    var THEMES = [{ id: 'clasico', name: 'Clásico' }, { id: 'amarlas', name: 'Amarlas' }, { id: 'emergencia', name: 'Emergencia' }, { id: 'rosas', name: 'Rosas' }];
+    var themeId = Ares.store.get('theme', 'clasico');
+    if (!THEMES.some(function (t) { return t.id === themeId; })) themeId = 'clasico';
+    var themeBtn = $('#mTheme');
+    function applyTheme() {
+      var t = THEMES.filter(function (x) { return x.id === themeId; })[0];
+      if (themeId === 'clasico') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', themeId);
+      themeBtn.textContent = 'Tema: ' + t.name;
+      themeBtn.setAttribute('aria-label', 'Cambiar el tema de color. Actual: ' + t.name);
+      if (Ares.Visualizer && Ares.Visualizer.refreshColors) Ares.Visualizer.refreshColors();
+      if (self.viz) self.viz.draw();
+    }
+    applyTheme();
+    themeBtn.addEventListener('click', function () {
+      var i = THEMES.map(function (x) { return x.id; }).indexOf(themeId);
+      themeId = THEMES[(i + 1) % THEMES.length].id;
+      Ares.store.set('theme', themeId); applyTheme();
+    });
 
     var mBtn = $('#mMascot');
     if (Ares.Mascot) {

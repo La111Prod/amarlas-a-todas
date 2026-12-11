@@ -3,6 +3,15 @@
 (function () {
   'use strict';
   var Ares = window.Ares;
+  /* colores: se leen de las variables CSS del tema activo (--viz-*) */
+  var C = { bg: '#050505', lo: '#ff7a00', mid: '#ff9d00', hi: '#ffd400', peak: '#ff2a1a', grid: '#2a0a06', ring: '#d40000' };
+  function refreshColors() {
+    try {
+      var cs = getComputedStyle(document.documentElement);
+      var map = { bg: '--viz-bg', lo: '--viz-lo', mid: '--viz-mid', hi: '--viz-hi', peak: '--viz-peak', grid: '--viz-grid', ring: '--viz-ring' };
+      for (var k in map) { var val = cs.getPropertyValue(map[k]).trim(); if (val) C[k] = val; }
+    } catch (e) { /* se quedan los colores por defecto */ }
+  }
 
   function Visualizer(canvas, engine) {
     this.c = canvas;
@@ -91,7 +100,7 @@
   Visualizer.prototype.draw = function () {
     var g = this.g, w = this.w, h = this.h;
     if (!w || !h) return;
-    g.fillStyle = '#050505';
+    g.fillStyle = C.bg;
     g.fillRect(0, 0, w, h);
     var data = this._data();
     if (this.mode === 'wave') this._wave(data);
@@ -131,17 +140,17 @@
       var x = gap + i * (bw + gap), lit = Math.round(lv[i] * segs);
       for (var s = 0; s < lit; s++) {
         var f = s / segs;
-        g.fillStyle = f < 0.55 ? '#ff7a00' : f < 0.8 ? '#ff9d00' : '#ffd400';
+        g.fillStyle = f < 0.55 ? C.lo : f < 0.8 ? C.mid : C.hi;
         g.fillRect(x, h - 4 * d - (s + 1) * (sh + sg) + sg, bw, sh);
       }
       var pk = Math.round(this.peaks[i] * segs);
-      if (pk > 0) { g.fillStyle = '#ff2a1a'; g.fillRect(x, h - 4 * d - (pk + 1) * (sh + sg) + sg, bw, sh); }
+      if (pk > 0) { g.fillStyle = C.peak; g.fillRect(x, h - 4 * d - (pk + 1) * (sh + sg) + sg, bw, sh); }
     }
   };
 
   Visualizer.prototype._wave = function (data) {
     var g = this.g, w = this.w, h = this.h, d = this.dpr, mid = h / 2;
-    g.strokeStyle = '#2a0a06';
+    g.strokeStyle = C.grid;
     g.lineWidth = 1;
     for (var k = 1; k < 4; k++) { g.beginPath(); g.moveTo(0, (h / 4) * k + 0.5); g.lineTo(w, (h / 4) * k + 0.5); g.stroke(); }
     var step = 4 * d, pts = [];
@@ -155,8 +164,8 @@
     }
     function path(g2) { g2.beginPath(); pts.forEach(function (p, i) { if (i) { g2.lineTo(p[0], pts[i - 1][1]); g2.lineTo(p[0], p[1]); } else g2.moveTo(p[0], p[1]); }); g2.stroke(); }
     g.lineJoin = 'miter';
-    g.lineWidth = 4 * d; g.strokeStyle = '#ff7a00'; path(g);
-    g.lineWidth = 1.5 * d; g.strokeStyle = '#ffd400'; path(g);
+    g.lineWidth = 4 * d; g.strokeStyle = C.lo; path(g);
+    g.lineWidth = 1.5 * d; g.strokeStyle = C.hi; path(g);
     this._bandLevels(data, 16);
   };
 
@@ -168,7 +177,7 @@
     for (var i = 0; i < n; i++) {
       var k = i < n / 2 ? i : n - 1 - i, v = lv[k] || 0, len = 3 * d + v * r * 0.75;
       var ang = (i / n) * Math.PI * 2 + this.rot - Math.PI / 2, c = Math.cos(ang), s = Math.sin(ang);
-      g.strokeStyle = v > 0.72 ? '#ffd400' : v > 0.35 ? '#ff9d00' : '#ff7a00';
+      g.strokeStyle = v > 0.72 ? C.hi : v > 0.35 ? C.mid : C.lo;
       g.lineWidth = Math.max(2, 3 * d);
       g.beginPath(); g.moveTo(cx + c * (r + 5 * d), cy + s * (r + 5 * d)); g.lineTo(cx + c * (r + 5 * d + len), cy + s * (r + 5 * d + len)); g.stroke();
     }
@@ -184,9 +193,10 @@
       g.fillText('SIN PORTADA', cx, cy);
     }
     g.restore();
-    g.strokeStyle = '#d40000'; g.lineWidth = 3 * d;
+    g.strokeStyle = C.ring; g.lineWidth = 3 * d;
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
   };
 
+  Visualizer.refreshColors = refreshColors;
   Ares.Visualizer = Visualizer;
 })();

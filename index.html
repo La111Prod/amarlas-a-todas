@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Amarlas a todas — Afaisthemen · Ares Underground</title>
-<meta name="description" content="Escuchá el álbum completo de Afaisthemen en el reproductor Ares Underground. Sin cuenta, sin instalar nada.">
+<title>Amarlas a todas — Afaisthemen · Ares Argentino</title>
+<meta name="description" content="Escuchá el álbum completo de Afaisthemen en el reproductor Ares Argentino. Sin cuenta, sin instalar nada.">
 <meta property="og:type" content="music.album">
-<meta property="og:site_name" content="Ares Underground">
+<meta property="og:site_name" content="Ares Argentino">
 <meta property="og:title" content="Amarlas a todas — Afaisthemen">
-<meta property="og:description" content="Escuchá el álbum completo en el reproductor Ares Underground. Sin cuenta, sin instalar nada.">
+<meta property="og:description" content="Escuchá el álbum completo en el reproductor Ares Argentino. Sin cuenta, sin instalar nada.">
 <meta property="og:url" content="https://la111prod.github.io/amarlas-a-todas/">
 <meta property="og:image" content="https://la111prod.github.io/amarlas-a-todas/covers/amarlas-a-todas.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,12 +18,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <link rel="stylesheet" href="css/ares.css">
 <style>html,body{margin:0;background:#101114}[hidden]{display:none!important}</style>
+<script>try{var t=JSON.parse(localStorage.getItem("ares:theme"));if(t&&t!=="clasico")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
 <div class="win" id="win" data-mode="player">
   <header class="titlebar">
     <span class="tb-mark" aria-hidden="true"></span>
-    <h1 id="tbTitle">Ares Underground</h1>
+    <h1 id="tbTitle">Ares Argentino</h1>
+    <span class="tb-plays" id="tbPlays" hidden></span>
     <span class="tb-tag" id="tbConn" data-ok="true">CARGANDO</span>
   </header>
 
@@ -36,6 +38,7 @@
     </span>
     <button class="btn" id="mFs" type="button">Pantalla completa</button>
     <button class="btn" id="mNoise" type="button" aria-pressed="false">Interferencia</button>
+    <button class="btn" id="mTheme" type="button"></button>
     <button class="btn" id="mMascot" type="button" aria-pressed="false">Don Bigote</button>
     <button class="btn" id="mKeys" type="button">Atajos</button>
     <span class="sp"></span>
@@ -62,6 +65,7 @@
         <p><span class="tag" id="albStatus"></span></p>
         <p class="desc" id="albDesc"></p>
       </div>
+      <button class="btn big play-album" id="bPlayAlbum" type="button" disabled></button>
       <button class="btn big" id="bShare" type="button">Compartir álbum</button>
       <div class="others sunk" id="others" hidden>
         <h3>Otros álbumes</h3>
@@ -137,6 +141,7 @@
 <script src="js/engine.js"></script>
 <script src="js/visualizer.js"></script>
 <script src="js/mascot.js"></script>
+<script src="js/plays.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
