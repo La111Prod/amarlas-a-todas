@@ -5,6 +5,7 @@
   var Ares = window.Ares, $ = Ares.$, h = Ares.h, fmt = Ares.fmt;
 
   var ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5l11 6.5-11 6.5z" fill="currentColor"/></svg>';
+  var ICON_DOWN = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v6h3L8 13 3 7h3z" fill="currentColor"/><rect x="2" y="14" width="12" height="2" fill="currentColor"/></svg>';
   var ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" fill="currentColor"/><rect x="9" y="2" width="4" height="12" fill="currentColor"/></svg>';
 
   function App() {
@@ -19,6 +20,9 @@
     this.selfHash = null;
     this.canEdit = false;
     this.engine = new Ares.Engine();
+    /* En celulares el visualizador (Web Audio) arranca apagado: algunos sistemas cortan el sonido al apagar la pantalla si pasa por ahí */
+    var isTouch = !!((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)));
+    this.engine.noGraph = Ares.store.get('vizaudio', isTouch ? 'off' : 'on') === 'off';
     this.viz = new Ares.Visualizer($('#viz'), this.engine);
     this.viz.setMode(this.viz.mode);
     this.bindUI();
@@ -104,6 +108,7 @@
     $('#albYear').textContent = relTxt;
     $('#albYear').hidden = !relTxt;
     this.loadPlays();
+    this.renderLinks(album);
     $('#albStatus').textContent = album.status || '';
     $('#albStatus').parentNode.hidden = !album.status;
     $('#albDesc').textContent = album.description || '';
@@ -122,6 +127,7 @@
     this.coverUrl = coverUrl;
     this.renderOthers();
     this.renderRows();
+    this.syncDownBtn();
     this.syncNow();
     this.syncTransport();
     this.introRun++; $('#warn').hidden = true;
@@ -145,19 +151,86 @@
     var self = this, tb = $('#rows'), e = this.engine;
     tb.textContent = '';
     if (!e.tracks.length) {
-      tb.appendChild(h('tr', null, h('td', { colspan: '4', style: 'padding:14px;text-align:center;color:#4c4f55', text: 'Todavía no hay temas publicados en este álbum.' })));
+      tb.appendChild(h('tr', null, h('td', { colspan: '5', style: 'padding:14px;text-align:center;color:#4c4f55', text: 'Todavía no hay temas publicados en este álbum.' })));
     }
     e.tracks.forEach(function (t, i) {
       var btn = h('button', { class: 'tbtn', type: 'button', 'aria-label': 'Reproducir tema ' + t.n + ': ' + t.title, onclick: function () { self.pick(i); } }, t.title, t.artist && t.artist !== self.album.artist ? h('small', { text: t.artist }) : null);
-      var tr = h('tr', { class: 'row', 'data-i': i, onclick: function (ev) { if (ev.target.closest('button')) return; self.pick(i); } },
+      var tr = h('tr', { class: 'row', 'data-i': i, onclick: function (ev) { if (ev.target.closest('button, a')) return; self.pick(i); } },
         h('td', { class: 'c-n', text: String(t.n) }),
         h('td', { class: 'c-t' }, btn),
         h('td', { class: 'c-d', text: t.duration ? fmt(t.duration) : '--:--' }),
-        h('td', { class: 'c-s' }));
+        h('td', { class: 'c-s' }),
+        h('td', { class: 'c-dl' }, h('a', { class: 'dl', href: t.src, download: self.fileName(t), 'aria-label': 'Descargar ' + t.title, title: 'Descargar mp3' })));
+      tr.querySelector('.dl').innerHTML = ICON_DOWN;
       tb.appendChild(tr);
     });
     this.syncRows();
     this.syncStats();
+  };
+
+  /* nombre del archivo descargado: «01 - TITULO - Artista.mp3» */
+  App.prototype.fileName = function (t) {
+    var ext = (String(t.src).split('?')[0].match(/\.([a-z0-9]{2,5})$/i) || [null, 'mp3'])[1].toLowerCase();
+    var clean = function (s) { return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var n = (t.n < 10 ? '0' : '') + t.n;
+    return n + ' - ' + clean(t.title) + (this.album && this.album.artist ? ' - ' + clean(this.album.artist) : '') + '.' + ext;
+  };
+
+  /* Descarga del álbum completo: arma el zip en el navegador con los mismos mp3 del sitio */
+  App.prototype.downloadAlbum = function () {
+    var self = this, btn = $('#bDownAlbum'), tracks = this.engine.tracks.slice();
+    if (this.zipping || !tracks.length) return;
+    this.zipping = true; btn.disabled = true;
+    var label = function (t) { btn.innerHTML = ICON_DOWN + '<span>' + t + '</span>'; };
+    var fail = function (m) { self.zipping = false; btn.disabled = false; self.syncDownBtn(); self.say(m, true); };
+    label('Preparando…');
+    var loadZip = window.JSZip ? Promise.resolve() : new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = res; s.onerror = function () { rej(new Error('zip')); };
+      document.head.appendChild(s);
+    });
+    loadZip.then(function () {
+      var zip = new window.JSZip(), i = 0, base = self.album.title + (self.album.artist ? ' - ' + self.album.artist : '');
+      function next() {
+        if (i >= tracks.length) return Promise.resolve();
+        var t = tracks[i];
+        label('Descargando ' + (i + 1) + '/' + tracks.length);
+        return fetch(t.src).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); }).then(function (buf) {
+          zip.file(self.fileName(t), buf, { compression: 'STORE' }); i++; return next();
+        });
+      }
+      return next().then(function () {
+        var cov = self.album.cover ? Ares.fileUrl(self.album.cover) : '';
+        return cov ? fetch(cov).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { if (b) zip.file('Portada.jpg', b, { compression: 'STORE' }); }).catch(function () { /* sin portada */ }) : null;
+      }).then(function () { label('Armando el zip…'); return zip.generateAsync({ type: 'blob' }); }).then(function (blob) {
+        var a = document.createElement('a'), u = URL.createObjectURL(blob);
+        a.href = u; a.download = base.replace(/[\\/:*?"<>|]+/g, ' ') + '.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        self.zipping = false; btn.disabled = false; self.syncDownBtn();
+        self.say('Descarga lista: ' + a.download);
+      });
+    }).catch(function () { fail('No se pudo armar la descarga del álbum. Probá bajar los temas de a uno con el botón de la lista.'); });
+  };
+  App.prototype.syncDownBtn = function () {
+    var b = $('#bDownAlbum');
+    b.innerHTML = ICON_DOWN + '<span>Descargar álbum</span>';
+    b.disabled = !this.engine.tracks.length;
+  };
+
+  /* Spotify y YouTube: aparecen el día del lanzamiento, y solo si hay link cargado */
+  App.prototype.renderLinks = function (album) {
+    var box = $('#listenOn'), list = $('#listenLinks'), l = album.links || {}, released = true;
+    list.textContent = '';
+    if (album.release) {
+      var p = album.release.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), t = new Date(); t.setHours(0, 0, 0, 0);
+      released = d <= t;
+    }
+    [['spotify', 'Spotify'], ['youtube', 'YouTube']].forEach(function (x) {
+      if (released && l[x[0]]) list.appendChild(h('a', { class: 'btn big', href: l[x[0]], target: '_blank', rel: 'noopener noreferrer', text: x[1] }));
+    });
+    box.hidden = !list.children.length;
   };
 
   App.prototype.pick = function (i) {
@@ -495,6 +568,7 @@
 
     $('#mShare').addEventListener('click', function () { self.share(); });
     $('#bShare').addEventListener('click', function () { self.share(); });
+    $('#bDownAlbum').addEventListener('click', function () { self.downloadAlbum(); });
     $('#bPlayAlbum').addEventListener('click', function () {
       var e = self.engine;
       if (e.playing || e.wantPlay) e.pause();
@@ -540,6 +614,24 @@
       themeId = THEMES[(i + 1) % THEMES.length].id;
       Ares.store.set('theme', themeId); applyTheme();
     });
+
+    var vizBtn = $('#mViz');
+    function syncViz() {
+      var off = self.engine.noGraph;
+      vizBtn.textContent = 'Visualizador: ' + (off ? 'no' : 'sí');
+      vizBtn.setAttribute('aria-pressed', String(!off));
+      vizBtn.title = off ? 'Encenderlo hace que el audio pase por el visualizador' : 'Apagarlo recarga la página';
+      $('#vizOff').hidden = !off;
+    }
+    function setViz(on) {
+      Ares.store.set('vizaudio', on ? 'on' : 'off');
+      if (on) { self.engine.noGraph = false; self.engine._tried = false; if (self.engine.playing) self.engine._ensureGraph(); syncViz(); self.say('Visualizador encendido. Con la pantalla apagada puede cortarse el sonido en algunos celulares.'); }
+      else if (self.engine.graph) location.reload();
+      else { self.engine.noGraph = true; syncViz(); }
+    }
+    syncViz();
+    vizBtn.addEventListener('click', function () { setViz(self.engine.noGraph); });
+    $('#vizOn').addEventListener('click', function () { setViz(true); });
 
     var mBtn = $('#mMascot');
     if (Ares.Mascot) {

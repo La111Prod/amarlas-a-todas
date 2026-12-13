@@ -38,7 +38,7 @@
 
   Engine.prototype._bind = function () {
     var self = this, a = this.a;
-    a.addEventListener('playing', function () { self.playing = true; self.loading = false; self.consecErrors = 0; self.played[self.index] = true; self.emit('loading', false); self.emit('state'); });
+    a.addEventListener('playing', function () { self._preloadNext(); self.playing = true; self.loading = false; self.consecErrors = 0; self.played[self.index] = true; self.emit('loading', false); self.emit('state'); });
     a.addEventListener('pause', function () { if (a.ended) return; self.playing = false; self.emit('state'); });
     a.addEventListener('ended', function () { self.playing = false; self.emit('state'); self.next(true); });
     a.addEventListener('timeupdate', function () { self.emit('time'); });
@@ -58,8 +58,20 @@
     a.addEventListener('volumechange', function () { self.emit('volume'); });
   };
 
+  /* Baja por adelantado el próximo tema para que el cambio con la pantalla apagada sea inmediato */
+  Engine.prototype._preloadNext = function () {
+    try {
+      if (navigator.connection && navigator.connection.saveData) return;
+      var pos = this.order.indexOf(this.index), nx = pos >= 0 && pos < this.order.length - 1 ? this.order[pos + 1] : (this.repeat === 'all' ? this.order[0] : -1);
+      var t = nx >= 0 && nx !== this.index ? this.tracks[nx] : null;
+      if (!t) return;
+      if (!this._pre) { this._pre = new Audio(); this._pre.preload = 'auto'; this._pre.muted = true; }
+      if (this._pre.getAttribute('data-src') !== t.src) { this._pre.setAttribute('data-src', t.src); this._pre.src = t.src; try { this._pre.load(); } catch (x) { /* nada */ } }
+    } catch (x) { /* nada */ }
+  };
+
   Engine.prototype._ensureGraph = function () {
-    if (this._tried) return;
+    if (this._tried || this.noGraph) return;
     this._tried = true;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -71,6 +83,9 @@
       an.smoothingTimeConstant = 0.78;
       src.connect(an);
       an.connect(ctx.destination);
+      var self = this;
+      /* si el sistema suspende el audio (pantalla apagada, otra app), intentar retomarlo */
+      ctx.onstatechange = function () { if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && self.wantPlay) { try { ctx.resume().catch(function () { /* nada */ }); } catch (x) { /* nada */ } } };
       this.graph = { ctx: ctx, analyser: an, freq: new Uint8Array(an.frequencyBinCount), wave: new Uint8Array(an.fftSize) };
       this.emit('graph');
     } catch (e) {

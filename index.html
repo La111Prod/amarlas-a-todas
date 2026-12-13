@@ -39,6 +39,7 @@
     <button class="btn" id="mFs" type="button">Pantalla completa</button>
     <button class="btn" id="mNoise" type="button" aria-pressed="false">Interferencia</button>
     <button class="btn" id="mTheme" type="button"></button>
+    <button class="btn" id="mViz" type="button" aria-pressed="true"></button>
     <button class="btn" id="mMascot" type="button" aria-pressed="false">Don Bigote</button>
     <button class="btn" id="mKeys" type="button">Atajos</button>
     <span class="sp"></span>
@@ -66,7 +67,12 @@
         <p class="desc" id="albDesc"></p>
       </div>
       <button class="btn big play-album" id="bPlayAlbum" type="button" disabled></button>
+      <button class="btn big" id="bDownAlbum" type="button"></button>
       <button class="btn big" id="bShare" type="button">Compartir álbum</button>
+      <div class="others sunk" id="listenOn" hidden>
+        <h3>Escuchalo en</h3>
+        <div class="links" id="listenLinks"></div>
+      </div>
       <div class="others sunk" id="others" hidden>
         <h3>Otros álbumes</h3>
         <ul id="othersList"></ul>
@@ -80,13 +86,14 @@
       </div>
       <div class="stage" id="stage">
         <canvas id="viz" aria-label="Visualizador de audio" role="img"></canvas>
+        <div class="viz-off" id="vizOff" hidden><p>Visualizador apagado</p><small>Así el audio sigue sonando con la pantalla apagada.</small><button class="btn" id="vizOn" type="button">Activar visualizador</button></div>
         <div class="noise" id="noiseLayer"></div>
         <div class="stage-ov"><div class="a" id="ovArtist"></div><div class="t" id="ovTitle"></div></div>
       </div>
       <div class="listwrap">
         <table class="tracks">
           <caption class="sr" hidden>Lista de temas</caption>
-          <thead><tr><th scope="col" class="c-n">N°</th><th scope="col">Título</th><th scope="col" class="c-d">Duración</th><th scope="col" class="c-s">Estado</th></tr></thead>
+          <thead><tr><th scope="col" class="c-n">N°</th><th scope="col">Título</th><th scope="col" class="c-d">Duración</th><th scope="col" class="c-s">Estado</th><th scope="col" class="c-dl"><span class="srt">Descargar</span></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>

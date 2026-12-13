@@ -46,6 +46,11 @@
         artist: String(a.artist || '').slice(0, 120),
         year: String(a.year || '').slice(0, 4),
         release: /^\d{4}-\d{2}-\d{2}$/.test(String(a.release || '')) ? a.release : '',
+        links: (function (l) {
+          l = l || {};
+          function ok(u) { return typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u.trim()) ? u.trim() : ''; }
+          return { spotify: ok(l.spotify), youtube: ok(l.youtube) };
+        }(a.links)),
         description: String(a.description || '').slice(0, 1200),
         status: String(a.status || '').slice(0, 24),
         cover: Ares.safePath(a.cover),
@@ -68,7 +73,7 @@
     var out = { version: 1, site: { name: cat.site.name, url: cat.site.url }, albums: [] };
     cat.albums.forEach(function (a) {
       out.albums.push({
-        slug: a.slug, title: a.title, artist: a.artist, year: a.year, release: a.release || '', description: a.description,
+        slug: a.slug, title: a.title, artist: a.artist, year: a.year, release: a.release || '', links: a.links || {}, description: a.description,
         status: a.status, cover: a.cover, intro: { enabled: !!a.intro.enabled, text: a.intro.text },
         tracks: a.tracks.map(function (t) {
           return { title: t.title, artist: t.artist, file: t.file, duration: Math.round(t.duration * 100) / 100, size: t.size || 0 };

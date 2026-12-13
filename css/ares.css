@@ -296,6 +296,8 @@ table.et { width: 100%; min-width: 760px; border-collapse: collapse; }
 /* ---------- tablet / móvil ---------- */
 @media (max-width: 860px) {
   .body, .win:not([data-mode="editor"]) .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; align-content: start; padding: 8px; gap: 8px; }
+  .body, .win:not([data-mode="editor"]) .body { grid-auto-rows: max-content; }
+  .win:not([data-mode="editor"]) .left, .win:not([data-mode="editor"]) .right { min-height: auto; }
   .win:not([data-mode="editor"]) .left { overflow: visible; display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 8px; align-items: start; }
   .left .albinfo { grid-column: 2; grid-row: 1; }
   .left .btn.big, .left .others { grid-column: 1 / -1; }
@@ -361,3 +363,22 @@ table.et { width: 100%; min-width: 760px; border-collapse: collapse; }
   --viz-bg: #080204; --viz-lo: #8f1230; --viz-mid: #d9566c; --viz-hi: #ffd0d8; --viz-peak: #ffffff; --viz-grid: #2a0a12; --viz-ring: #b3122a;
 }
 :root[data-theme="emergencia"] .tb-tag { background: #000; padding: 2px 8px; }
+
+/* ---------- descargas y links ---------- */
+.srt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tracks .c-dl { width: 40px; text-align: center; }
+.tracks .dl { display: inline-grid; place-items: center; width: 32px; height: 28px; color: var(--ink-soft); text-decoration: none; }
+.tracks .dl:hover, .tracks .dl:focus-visible { color: var(--red-hot); background: var(--list-hover); }
+.tracks tr.cur .dl { color: #fff; }
+.btn#bDownAlbum { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn#bDownAlbum svg { flex: none; }
+.links { display: grid; gap: 6px; padding: 6px; }
+.links .btn { display: flex; justify-content: center; text-decoration: none; font: 400 22px/1 var(--px); letter-spacing: .1em; text-transform: uppercase; padding: 8px 10px; }
+@media (max-width: 480px) { .tracks .c-dl { width: 38px; } }
+.left > * { flex-shrink: 0; }
+.btn.play-album { font-size: 21px; white-space: nowrap; }
+
+.viz-off { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px; text-align: center; background: rgba(0, 0, 0, .55); }
+.viz-off[hidden] { display: none; }
+.viz-off p { margin: 0; font: 400 28px/1 var(--px); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.viz-off small { color: #ddd; font-size: 13px; max-width: 34ch; }
