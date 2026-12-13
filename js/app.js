@@ -416,6 +416,23 @@
     });
   };
 
+  /* Botón "Compartir álbum": copia directo el enlace del álbum; si no puede, abre el cuadro */
+  App.prototype.copyAlbumLink = function () {
+    var self = this;
+    if (this.preview || !this.album) { this.share(); return; }
+    var base = this.catalog.site.url || location.href.split('#')[0];
+    var link = base + '#' + this.album.slug, btn = $('#bShare');
+    Ares.copyText(link).then(function (ok) {
+      if (!ok) { self.share(); return; }
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = '¡Enlace copiado!';
+      self.say('Enlace del álbum copiado: ' + link);
+      clearTimeout(self._shT);
+      self._shT = setTimeout(function () { btn.textContent = old; }, 2200);
+    });
+  };
+
   App.prototype.keysHelp = function () {
     var rows = [['Espacio', 'Reproducir / pausar'], ['← →', 'Retroceder / avanzar 5 s'], ['Mayús + ← →', 'Tema anterior / siguiente'], ['N · P', 'Siguiente · anterior'], ['↑ ↓', 'Volumen'], ['M', 'Silenciar'], ['S', 'Azar'], ['R', 'Repetición'], ['F', 'Pantalla completa']];
     var g = h('div', { class: 'keys' });
@@ -567,7 +584,7 @@
     seek.addEventListener('change', function () { e.seek((seek.value / 1000) * e.duration()); self.dragging = false; self.syncTime(); });
 
     $('#mShare').addEventListener('click', function () { self.share(); });
-    $('#bShare').addEventListener('click', function () { self.share(); });
+    $('#bShare').addEventListener('click', function () { self.copyAlbumLink(); });
     $('#bDownAlbum').addEventListener('click', function () { self.downloadAlbum(); });
     $('#bPlayAlbum').addEventListener('click', function () {
       var e = self.engine;
